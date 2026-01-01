@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Location Verification</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f8;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    .card {
+      background: #fff;
+      padding: 25px;
+      border-radius: 10px;
+      width: 100%;
+      max-width: 400px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+      text-align: center;
+    }
+    button {
+      background: #25D366;
+      color: #fff;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 6px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    button:hover {
+      opacity: 0.9;
+    }
+    .location {
+      margin-top: 15px;
+      font-size: 14px;
+      color: #333;
+      word-break: break-all;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="card">
+    <h2>📍 Location Verification</h2>
+    <p>Please click the button and allow location access</p>
+
+    <button onclick="getLocation()">Share My Location</button>
+
+    <div class="location" id="output"></div>
+  </div>
+
+  <script>
+    function getLocation() {
+      const output = document.getElementById("output");
+
+      if (!navigator.geolocation) {
+        output.innerHTML = "❌ Geolocation is not supported by this browser.";
+        return;
+      }
+
+      output.innerHTML = "⏳ Getting your location...";
+
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          const lat = position.coords.latitude;
+          const lng = position.coords.longitude;
+          const acc = position.coords.accuracy;
+
+          output.innerHTML = `
+            ✅ Location Received<br><br>
+            <b>Latitude:</b> ${lat}<br>
+            <b>Longitude:</b> ${lng}<br>
+            <b>Accuracy:</b> ${acc} meters<br><br>
+            <a target="_blank"
+               href="https://www.google.com/maps?q=${lat},${lng}">
+               📍 View on Google Maps
+            </a>
+          `;
+
+          /* 🔹 OPTIONAL: Send location to backend
+          fetch("https://yourdomain.com/api/save-location", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ latitude: lat, longitude: lng })
+          });
+          */
+
+        },
+        (error) => {
+          if (error.code === 1) {
+            output.innerHTML = "❌ Location permission denied.";
+          } else {
+            output.innerHTML = "❌ Unable to fetch location.";
+          }
+        },
+        {
+          enableHighAccuracy: true,
+          timeout: 15000,
+          maximumAge: 0
+        }
+      );
+    }
+  </script>
+
+</body>
+</html>
